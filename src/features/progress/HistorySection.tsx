@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, parseISO } from 'date-fns'
+import {
+  addDays,
+  eachWeekOfInterval,
+  endOfMonth,
+  format,
+  isSameDay,
+  isSameMonth,
+  parseISO,
+  startOfMonth,
+} from 'date-fns'
 import { cancelWorkout, fetchCompletedWorkouts } from '@/features/workouts/workoutApi'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
 import { Skeleton, SkeletonGroup } from '@/components/Skeleton'
 import { Modal } from '@/components/Modal'
 import { TrashIcon } from '@/components/TrashIcon'
+import { LogPastWorkout } from '@/features/progress/LogPastWorkout'
+import { fetchCompletedAts, fetchWeeklyGoals } from '@/lib/streakApi'
 import { iconDeleteButtonClass, useColorPopText } from '@/lib/ui'
+import { computeMetWeeks } from '@/lib/weeklyStreak'
 import type { Workout } from '@/lib/types'
 
 const RECENT_LIMIT = 3
@@ -66,6 +78,7 @@ export function HistorySection({
   onShowAllRecentChange: (open: boolean) => void
 }) {
   const [workouts, setWorkouts] = useState<Workout[]>([])
+  const [metWeeks, setMetWeeks] = useState<Set<string>>(() => new Set())
   const [loading, setLoading] = useState(true)
   const [month, setMonth] = useState(new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
@@ -81,9 +94,20 @@ export function HistorySection({
     })
   }, [])
 
+  // Its own query: the workout list is capped, which would cut a week short.
+  // Refetched when a workout is deleted.
+  useEffect(() => {
+    if (loading) return
+    Promise.all([fetchCompletedAts(), fetchWeeklyGoals()])
+      .then(([completed, goals]) =>
+        setMetWeeks(computeMetWeeks(completed.map((w) => w.completed_at), goals)),
+      )
+      .catch(() => setMetWeeks(new Set()))
+  }, [loading, workouts.length])
+
   const monthStart = startOfMonth(month)
   const monthEnd = endOfMonth(month)
-  const days = eachDayOfInterval({ start: monthStart, end: monthEnd })
+  const weeks = eachWeekOfInterval({ start: monthStart, end: monthEnd }, { weekStartsOn: 1 })
 
   const workoutDates = new Set(
     workouts.map((w) => format(parseISO(w.completed_at!), 'yyyy-MM-dd')),
@@ -92,6 +116,9 @@ export function HistorySection({
   const filtered = selectedDate
     ? workouts.filter((w) => isSameDay(parseISO(w.completed_at!), selectedDate))
     : workouts.slice(0, RECENT_LIMIT)
+
+  // Today counts: a workout from this morning may not be logged yet
+  const canLogSelected = selectedDate !== null && selectedDate <= new Date()
 
   const hasMoreRecent = !selectedDate && workouts.length > RECENT_LIMIT
   // Always rendered (collapsed) so "Show older" can animate the height open.
@@ -162,31 +189,39 @@ export function HistorySection({
           </button>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-xs text-text-secondary mb-1">
-          {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
             <span key={`${d}-${i}`}>{d}</span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {Array.from({ length: monthStart.getDay() }).map((_, i) => (
-            <span key={`pad-${i}`} />
-          ))}
-          {days.map((day) => {
-            const key = format(day, 'yyyy-MM-dd')
-            const hasWorkout = workoutDates.has(key)
-            const isSelected = selectedDate && isSameDay(day, selectedDate)
+        <div className="flex flex-col gap-1">
+          {weeks.map((week) => {
+            const weekMet = metWeeks.has(format(week, 'yyyy-MM-dd'))
             return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSelectedDate(isSelected ? null : day)}
-                className={[
-                  'aspect-square rounded-lg text-sm flex items-center justify-center',
-                  hasWorkout ? 'bg-accent text-white font-medium' : 'hover:bg-surface-secondary',
-                  isSelected ? 'ring-2 ring-accent ring-offset-1' : '',
-                ].join(' ')}
+              <div
+                key={week.toISOString()}
+                className={`grid grid-cols-7 gap-1 rounded-lg ${weekMet ? 'bg-accent-deep/12' : ''}`}
               >
-                {format(day, 'd')}
-              </button>
+                {Array.from({ length: 7 }, (_, i) => {
+                  const day = addDays(week, i)
+                  if (!isSameMonth(day, month)) return <span key={i} />
+                  const hasWorkout = workoutDates.has(format(day, 'yyyy-MM-dd'))
+                  const isSelected = selectedDate && isSameDay(day, selectedDate)
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setSelectedDate(isSelected ? null : day)}
+                      className={[
+                        'aspect-square rounded-lg text-sm flex items-center justify-center',
+                        hasWorkout ? 'bg-accent text-white font-medium' : 'hover:bg-surface-secondary',
+                        isSelected ? 'ring-2 ring-accent ring-offset-1' : '',
+                      ].join(' ')}
+                    >
+                      {format(day, 'd')}
+                    </button>
+                  )
+                })}
+              </div>
             )
           })}
         </div>
@@ -207,10 +242,13 @@ export function HistorySection({
         </h2>
         <ul className="flex flex-col gap-2">
           {filtered.map(renderWorkoutRow)}
-          {filtered.length === 0 && (
+          {filtered.length === 0 && !canLogSelected && (
             <p className="text-sm text-text-secondary">No workouts for this period.</p>
           )}
         </ul>
+        {selectedDate && canLogSelected && (
+          <LogPastWorkout date={selectedDate} hasWorkouts={filtered.length > 0} />
+        )}
         {olderWorkouts.length > 0 && (
           <div className="expand-grid" data-open={showAllRecent} aria-hidden={!showAllRecent}>
             <div>

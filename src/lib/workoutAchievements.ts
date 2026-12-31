@@ -1,4 +1,3 @@
-import { format, parseISO } from 'date-fns'
 import {
   MILESTONE_CATEGORIES,
   getCategoryValue,
@@ -6,8 +5,10 @@ import {
   type MilestoneStatSnapshot,
 } from '@/lib/milestones'
 import { computeWorkoutFunStats, fetchMilestoneStats, type MilestoneStats } from '@/lib/stats'
+import { fetchCompletedAts, fetchWeeklyGoals } from '@/lib/streakApi'
 import { supabase } from '@/lib/supabase'
 import type { MilestoneCategoryId, WorkoutExercise } from '@/lib/types'
+import { computeLongestWeeklyStreak } from '@/lib/weeklyStreak'
 
 export interface NewMilestone {
   categoryId: MilestoneCategoryId
@@ -119,50 +120,12 @@ async function fetchExerciseBestsExcludingWorkout(
   return bests
 }
 
-function computeLongestStreakDays(completedAts: (string | null | undefined)[]): number {
-  const days = [
-    ...new Set(
-      completedAts
-        .filter((iso): iso is string => Boolean(iso))
-        .map((iso) => format(parseISO(iso), 'yyyy-MM-dd')),
-    ),
-  ].sort()
-
-  if (days.length === 0) return 0
-
-  const dates = days.map((day) => parseISO(day))
-  let maxStreak = 1
-  let currentStreak = 1
-
-  for (let i = 1; i < dates.length; i++) {
-    const dayDiff = Math.round(
-      (dates[i].getTime() - dates[i - 1].getTime()) / (24 * 60 * 60 * 1000),
-    )
-    if (dayDiff === 1) {
-      currentStreak++
-      maxStreak = Math.max(maxStreak, currentStreak)
-    } else {
-      currentStreak = 1
-    }
-  }
-
-  return maxStreak
-}
-
 async function fetchLongestStreakExcludingWorkout(excludeWorkoutId: string): Promise<number> {
-  const { data, error } = await supabase
-    .from('workouts')
-    .select('id, completed_at')
-    .eq('status', 'completed')
-    .not('completed_at', 'is', null)
-
-  if (error) throw error
-
-  const completedAts = (data ?? [])
-    .filter((workout) => workout.id !== excludeWorkoutId)
-    .map((workout) => workout.completed_at)
-
-  return computeLongestStreakDays(completedAts)
+  const [workouts, goals] = await Promise.all([fetchCompletedAts(), fetchWeeklyGoals()])
+  return computeLongestWeeklyStreak(
+    workouts.filter((workout) => workout.id !== excludeWorkoutId).map((w) => w.completed_at),
+    goals,
+  )
 }
 
 function workoutStatsContribution(exercises: WorkoutExercise[]): MilestoneStatSnapshot {
@@ -173,7 +136,7 @@ function workoutStatsContribution(exercises: WorkoutExercise[]): MilestoneStatSn
     total_sets: fun.total_sets,
     total_reps: fun.total_reps,
     total_cardio_seconds: fun.total_cardio_seconds,
-    longest_streak_days: 0,
+    longest_streak_weeks: 0,
   }
 }
 
@@ -188,7 +151,7 @@ function subtractWorkoutFromStats(
     total_sets: Math.max(0, after.total_sets - contribution.total_sets),
     total_reps: Math.max(0, after.total_reps - contribution.total_reps),
     total_cardio_seconds: Math.max(0, after.total_cardio_seconds - contribution.total_cardio_seconds),
-    longest_streak_days: longestStreakExcluding,
+    longest_streak_weeks: longestStreakExcluding,
   }
 }
 

@@ -6,7 +6,6 @@ import {
   fetchActiveWorkout,
   startEmptyWorkout,
   startWorkoutFromTemplate,
-  createPastWorkoutShell,
 } from '@/features/workouts/workoutApi'
 import { fetchTemplates } from '@/features/templates/templateApi'
 import { LiftWordmark } from '@/components/LiftMark'
@@ -14,14 +13,13 @@ import { Button } from '@/components/Button'
 import {
   fetchFunStats,
 } from '@/lib/stats'
+import { StreakCard } from '@/features/dashboard/StreakCard'
+import { VolumeCard } from '@/features/dashboard/VolumeCard'
 import { StartWorkoutModal } from '@/features/dashboard/StartWorkoutModal'
 import { UpdatesPopup } from '@/features/dashboard/UpdatesPopup'
 import { UPDATES_POPUP_VERSION } from '@/features/dashboard/updatesContent'
 import { fetchProfile } from '@/features/settings/profileApi'
 import { InstallBanner } from '@/features/dashboard/InstallBanner'
-import { formatVolume } from '@/lib/format'
-import { Card } from '@/components/Card'
-import { Input } from '@/components/Input'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { Skeleton, SkeletonGroup } from '@/components/Skeleton'
 import { PrLeaderboardLink } from '@/components/PrLeaderboardLink'
@@ -42,9 +40,6 @@ export function DashboardPage() {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([])
   const [loading, setLoading] = useState(true)
   const [showStartModal, setShowStartModal] = useState(false)
-  const [showPostLog, setShowPostLog] = useState(false)
-  const [postStarted, setPostStarted] = useState('')
-  const [postCompleted, setPostCompleted] = useState('')
   const [startingWorkout, setStartingWorkout] = useState(false)
   const [showUpdatesPopup, setShowUpdatesPopup] = useState(false)
 
@@ -87,17 +82,6 @@ export function DashboardPage() {
     }
   }
 
-  const handlePostLog = async () => {
-    if (!postStarted || !postCompleted || activeWorkout) return
-    const w = await createPastWorkoutShell(new Date(postStarted).toISOString())
-    navigate(`/workout/${w.id}`, {
-      state: {
-        navFrom: 'home',
-        pendingCompletedAt: new Date(postCompleted).toISOString(),
-      },
-    })
-  }
-
   if (loading) return <DashboardSkeleton />
 
   return (
@@ -122,12 +106,12 @@ export function DashboardPage() {
 
       <PrLeaderboardLink from="home" />
 
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Streak" value={`${stats?.streak_days ?? 0} days`} />
-        <StatCard label="Workouts" value={String(stats?.total_workouts ?? 0)} />
-        <StatCard label="All-time volume" value={formatVolume(stats?.cumulative_volume_lb ?? 0, unit)} className="relative col-span-2">
+      <div className="flex flex-col gap-3">
+        {stats && <StreakCard streak={stats.streak} />}
+        <div className="relative">
+          <VolumeCard volumeLb={stats?.cumulative_volume_lb ?? 0} unit={unit} />
           {holiday && <CardCornerOrnament holiday={holiday} />}
-        </StatCard>
+        </div>
       </div>
 
       {startingWorkout ? (
@@ -158,43 +142,8 @@ export function DashboardPage() {
         </>
       )}
 
-      <Button
-        variant="secondary"
-        fullWidth
-        onClick={() => setShowPostLog(!showPostLog)}
-        disabled={!!activeWorkout}
-      >
-        {showPostLog ? 'Cancel post-log' : 'Log past workout'}
-      </Button>
-
-      {activeWorkout && (
-        <p className="text-sm text-text-secondary text-center">
-          Finish or discard your current workout before logging a past one.
-        </p>
-      )}
-
       {showUpdatesPopup && user && (
         <UpdatesPopup userId={user.id} onDismissed={() => setShowUpdatesPopup(false)} />
-      )}
-
-      {showPostLog && !activeWorkout && (
-        <Card className="flex min-w-0 flex-col gap-3 overflow-hidden">
-          <Input
-            label="Started"
-            type="datetime-local"
-            value={postStarted}
-            onChange={(e) => setPostStarted(e.target.value)}
-          />
-          <Input
-            label="Completed"
-            type="datetime-local"
-            value={postCompleted}
-            onChange={(e) => setPostCompleted(e.target.value)}
-          />
-          <Button onClick={handlePostLog} disabled={!postStarted || !postCompleted}>
-            Create & add exercises
-          </Button>
-        </Card>
       )}
     </div>
   )
@@ -216,33 +165,11 @@ function DashboardSkeleton() {
         </div>
       </div>
       <Skeleton className="h-14 w-full rounded-2xl" />
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-[4.5rem] rounded-2xl" />
-        <Skeleton className="h-[4.5rem] rounded-2xl" />
-        <Skeleton className="col-span-2 h-[4.5rem] rounded-2xl" />
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-[148px] rounded-2xl" />
+        <Skeleton className="h-[148px] rounded-2xl" />
       </div>
       <Skeleton className="h-14 w-full rounded-2xl" />
-      <Skeleton className="h-12 w-full rounded-2xl" />
     </SkeletonGroup>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  className = '',
-  children,
-}: {
-  label: string
-  value: string
-  className?: string
-  children?: React.ReactNode
-}) {
-  return (
-    <Card className={className}>
-      <p className="text-xs text-text-secondary">{label}</p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
-      {children}
-    </Card>
   )
 }

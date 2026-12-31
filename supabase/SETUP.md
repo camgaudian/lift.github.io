@@ -68,6 +68,7 @@ These files describe the full current schema. Run them in order on a **new** pro
    - `009_hide_exercise_data_from_friends.sql` — PR sharing privacy preference
    - `010_push_notifications.sql` — Web Push subscriptions, prefs, triggers, workout-reminder cron
    - `011_updates_popup_version.sql` — versioned updates popup (`last_seen_updates_version`)
+   - `015_weekly_streaks.sql` — weekly goal streaks and the at-risk streak reminder cron
 
 For Spotify now-playing, also complete [SPOTIFY_SETUP.md](SPOTIFY_SETUP.md) (Edge Function deploy; schema is already in the files above).
 
@@ -117,7 +118,7 @@ For GitHub Pages deployment, add the same values as repository secrets:
 
 ## 6b. Web Push notifications
 
-Push alerts cover friend requests, exercise/template shares, song reactions, and a one-time reminder when an active workout is older than 5 hours. Users customize types under **Settings → Push notifications**.
+Push alerts cover friend requests, exercise/template shares, song reactions, a one-time reminder when an active workout is older than 5 hours, and a weekly reminder when a streak is at risk. Users customize types under **Settings → Push notifications**.
 
 ### Enable extensions
 
@@ -126,7 +127,7 @@ In the Supabase dashboard → **Database → Extensions**, enable:
 - `pg_net` (HTTP from the database to the Edge Function)
 - `pg_cron` (schedules the 5-hour workout reminder check)
 
-Then re-run the cron scheduling block from `010_push_notifications.sql` if the job was not created (look for job name `lift-workout-reminders` under **Database → Cron Jobs**).
+Then re-run the cron scheduling block from `010_push_notifications.sql` if the job was not created (look for job name `lift-workout-reminders` under **Database → Cron Jobs**). The same goes for `lift-streak-reminders` in `015_weekly_streaks.sql`.
 
 ### Generate VAPID keys
 

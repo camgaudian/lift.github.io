@@ -1,3 +1,5 @@
+import type { WeeklyStreak } from './weeklyStreak'
+
 export type ExerciseType = 'strength' | 'bodyweight' | 'cardio'
 export type WorkoutStatus = 'in_progress' | 'completed'
 
@@ -32,6 +34,7 @@ export interface Profile {
   push_template_share?: boolean
   push_workout_reminder?: boolean
   push_song_reaction?: boolean
+  push_streak_reminder?: boolean
   push_prompt_completed?: boolean
   created_at: string
   updated_at: string
@@ -253,7 +256,7 @@ export interface FunStats {
   cumulative_volume_lb: number
   total_cardio_seconds: number
   heaviest_set_lb: number | null
-  streak_days: number
+  streak: WeeklyStreak
 }
 
 export interface WorkoutFunStats {

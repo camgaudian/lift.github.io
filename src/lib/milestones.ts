@@ -87,13 +87,13 @@ export const MILESTONE_CATEGORIES: MilestoneCategory[] = [
     id: 'streak',
     name: 'Longest streak',
     tiers: [
-      { threshold: 3, label: '3 days' },
-      { threshold: 5, label: '5 days' },
-      { threshold: 7, label: '7 days' },
-      { threshold: 10, label: '10 days' },
-      { threshold: 15, label: '15 days' },
-      { threshold: 20, label: '20 days' },
-      { threshold: 30, label: '1 month' },
+      { threshold: 1, label: '1 week' },
+      { threshold: 3, label: '3 weeks' },
+      { threshold: 5, label: '5 weeks' },
+      { threshold: 10, label: '10 weeks' },
+      { threshold: 25, label: '25 weeks' },
+      { threshold: 50, label: '50 weeks' },
+      { threshold: 100, label: '100 weeks' },
     ],
   },
 ]
@@ -124,7 +124,7 @@ export interface MilestoneStatSnapshot {
   total_sets: number
   total_reps: number
   total_cardio_seconds: number
-  longest_streak_days: number
+  longest_streak_weeks: number
 }
 
 export function getCategoryValue(
@@ -143,7 +143,7 @@ export function getCategoryValue(
     case 'cardio':
       return stats.total_cardio_seconds
     case 'streak':
-      return stats.longest_streak_days
+      return stats.longest_streak_weeks
   }
 }
 
@@ -198,7 +198,7 @@ export function formatMilestoneValue(
     case 'cardio':
       return formatCardioTotal(value)
     case 'streak':
-      return value === 1 ? '1 day' : `${value} days`
+      return value === 1 ? '1 week' : `${value} weeks`
     default:
       return value.toLocaleString()
   }
