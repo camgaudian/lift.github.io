@@ -57,8 +57,8 @@ export function StatsSection() {
 
   if (loading) return <StatsSkeleton />
 
-  const streakDays = stats?.streak_days ?? 0
-  const streakUnit = streakDays === 1 ? 'day' : 'days'
+  const streakWeeks = stats?.streak.weeks ?? 0
+  const streakUnit = streakWeeks === 1 ? 'week' : 'weeks'
 
   const funCards: { label: string; value: number; format: (n: number) => string }[] = [
     { label: 'Total workouts', value: stats?.total_workouts ?? 0, format: (n) => String(n) },
@@ -76,7 +76,7 @@ export function StatsSection() {
     },
     {
       label: 'Current streak',
-      value: streakDays,
+      value: streakWeeks,
       format: (n) => `${n} ${streakUnit}`,
     },
   ]

@@ -13,6 +13,7 @@ import {
   updateProfileSettings,
 } from '@/features/settings/profileApi'
 import { getAvatarUrl } from '@/features/profile/avatarApi'
+import { syncStreakTimezone } from '@/lib/streakApi'
 import type { WeightUnit } from '@/lib/types'
 
 interface ProfileContextValue {
@@ -46,6 +47,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return
     }
+
+    void syncStreakTimezone(user.id)
 
     setLoading(true)
     fetchProfile(user.id)

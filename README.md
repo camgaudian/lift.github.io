@@ -12,7 +12,7 @@ Live at [lift.gaudian.dev](https://lift.gaudian.dev).
 - Live session logging and post-workout logging
 - Last session weights/reps placeholders and carry-forward notes
 - History calendar
-- Dashboard and Stats: cumulative volume, weekly charts, PR leaderboard, streaks, fun aggregates
+- Dashboard and Stats: cumulative volume, weekly charts, PR leaderboard, weekly goal streaks, fun aggregates
 - Install on iPhone: open in **Safari** → Share → **Add to Home Screen**
 
 ## Quick start

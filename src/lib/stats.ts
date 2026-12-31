@@ -1,9 +1,6 @@
 import { supabase } from './supabase'
-import { format, parseISO, subDays, startOfDay } from 'date-fns'
-
-export function getBrowserTimezone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone
-}
+import { fetchCompletedAts, fetchWeeklyGoals, getBrowserTimezone } from './streakApi'
+import { computeWeeklyStreak } from './weeklyStreak'
 import type {
   ExercisePrRankings,
   FunStats,
@@ -13,28 +10,6 @@ import type {
   WorkoutExercise,
   WorkoutFunStats,
 } from './types'
-
-export function computeWorkoutStreak(completedAts: (string | null | undefined)[]): number {
-  const days = new Set(
-    completedAts
-      .filter((iso): iso is string => Boolean(iso))
-      .map((iso) => format(parseISO(iso), 'yyyy-MM-dd')),
-  )
-
-  let streak = 0
-  let check = startOfDay(new Date())
-
-  if (!days.has(format(check, 'yyyy-MM-dd'))) {
-    check = subDays(check, 1)
-  }
-
-  while (days.has(format(check, 'yyyy-MM-dd'))) {
-    streak++
-    check = subDays(check, 1)
-  }
-
-  return streak
-}
 
 export function computeWorkoutFunStats(exercises: WorkoutExercise[]): WorkoutFunStats {
   let total_sets = 0
@@ -70,18 +45,20 @@ export function computeWorkoutFunStats(exercises: WorkoutExercise[]): WorkoutFun
 }
 
 export async function fetchFunStats(): Promise<FunStats | null> {
-  const [statsResult, workoutsResult] = await Promise.all([
+  const [statsResult, workouts, goals] = await Promise.all([
     supabase.rpc('get_fun_stats'),
-    supabase.from('workouts').select('completed_at').eq('status', 'completed'),
+    fetchCompletedAts(),
+    fetchWeeklyGoals(),
   ])
 
   if (statsResult.error) throw statsResult.error
 
-  const completedAts = (workoutsResult.data ?? []).map((w) => w.completed_at)
-  const stats = statsResult.data as FunStats
   return {
-    ...stats,
-    streak_days: computeWorkoutStreak(completedAts),
+    ...(statsResult.data as Omit<FunStats, 'streak'>),
+    streak: computeWeeklyStreak(
+      workouts.map((w) => w.completed_at),
+      goals,
+    ),
   }
 }
 
@@ -91,7 +68,7 @@ export interface MilestoneStats {
   total_sets: number
   total_reps: number
   total_cardio_seconds: number
-  longest_streak_days: number
+  longest_streak_weeks: number
 }
 
 function normalizeMilestoneStats(stats: MilestoneStats): MilestoneStats {
@@ -101,7 +78,7 @@ function normalizeMilestoneStats(stats: MilestoneStats): MilestoneStats {
     total_sets: Number(stats.total_sets ?? 0),
     total_reps: Number(stats.total_reps ?? 0),
     total_cardio_seconds: Number(stats.total_cardio_seconds ?? 0),
-    longest_streak_days: Number(stats.longest_streak_days ?? 0),
+    longest_streak_weeks: Number(stats.longest_streak_weeks ?? 0),
   }
 }
 

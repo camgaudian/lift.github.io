@@ -8,14 +8,12 @@
  */
 
 export type UpdateItemIcon =
-  | 'brand'
-  | 'holiday'
-  | 'slide'
-  | 'refresh'
-  | 'templates'
+  | 'streak'
+  | 'volume'
+  | 'pastWorkout'
+  | 'reminder'
+  | 'calendar'
   | 'milestone'
-  | 'delete'
-  | 'polish'
 
 export type UpdateItem = {
   title: string
@@ -26,57 +24,48 @@ export type UpdateItem = {
 }
 
 /** Bump this whenever UPDATES_POPUP copy changes. */
-export const UPDATES_POPUP_VERSION = 6
+export const UPDATES_POPUP_VERSION = 7
 
 export const UPDATES_POPUP = {
-  title: "Update 4.6: What's new?",
+  title: "Update 4.7: What's new?",
   main: [
     {
-      icon: 'brand',
-      title: 'A fresh new look',
+      icon: 'streak',
+      title: 'Weekly streaks',
       description:
-        'A brand-new two-tone Lift logo and app icon, plus refreshed text fields, menus, and switches throughout the app.',
-      note: 'Installed Lift on your home screen? You may need to delete it and add it again to see the new app icon.',
+        'Streaks now count weeks, not days. Work out on enough days to reach your weekly goal and your streak grows by one, so rest days won’t break it. Your past workouts count too.',
+      note: 'Your goal starts at 3 days a week. To change it, go to Settings → Preferences → Weekly goal. A new goal starts the following Monday.',
     },
     {
-      icon: 'holiday',
-      title: 'Holiday themes',
+      icon: 'volume',
+      title: 'See what you’ve lifted',
       description:
-        'Seasonal decorations for Thanksgiving, Christmas, and New Year’s, all drawn in your color. Turn them off in Settings → Appearance.',
+        'The all-time volume card on Home now compares your total to real things, from a grand piano to a space shuttle. The bar shows how close you are to the next one.',
     },
     {
-      icon: 'slide',
-      title: 'Slide to complete',
-      description:
-        'Finish a workout with a slide instead of a tap, so no more accidental finishes. Your PRs now roll in with a celebration!',
-    },
-    {
-      icon: 'refresh',
-      title: 'Pull to refresh',
-      description: 'Pull down from the top of any page to reload your latest data.',
+      icon: 'pastWorkout',
+      title: 'Log past workouts from History',
+      description: 'This has moved from Home to the History calendar.',
+      note: 'Open History, tap the day you trained, then tap “Log a workout”. Enter your start and end times, then add your exercises.',
     },
   ] satisfies UpdateItem[],
   mainSectionTitle: 'Big changes',
   more: [
     {
-      icon: 'templates',
-      title: 'Swipe through templates',
-      description: 'Flick through your templates like a deck of cards when starting a workout.',
+      icon: 'calendar',
+      title: 'Goal weeks on your calendar',
+      description: 'Weeks when you reached your goal are shaded in History. Weeks now start on Monday.',
+    },
+    {
+      icon: 'reminder',
+      title: 'Streak reminders',
+      description:
+        'With push notifications on, get a heads-up when your streak is at risk. Turn it off in Settings → Push notifications.',
     },
     {
       icon: 'milestone',
-      title: 'Milestone picker',
-      description: 'Swipe a carousel to choose which milestone friends see on your profile.',
-    },
-    {
-      icon: 'delete',
-      title: 'Safer deletes',
-      description: 'Tap once to arm, tap again to confirm when removing exercises and sets.',
-    },
-    {
-      icon: 'polish',
-      title: 'Smoother everywhere',
-      description: 'New loading animations, progress bars, and lots of small interaction polish.',
+      title: 'New streak milestones',
+      description: 'Longest streak milestones now run from 1 week to 100 weeks.',
     },
   ] satisfies UpdateItem[],
   moreSectionTitle: 'Also in this update',

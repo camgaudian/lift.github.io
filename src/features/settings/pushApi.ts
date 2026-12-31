@@ -6,6 +6,7 @@ export const PUSH_PREF_KEYS = [
   'push_template_share',
   'push_song_reaction',
   'push_workout_reminder',
+  'push_streak_reminder',
 ] as const
 
 export type PushPrefKey = (typeof PUSH_PREF_KEYS)[number]
@@ -16,6 +17,7 @@ export const PUSH_PREF_LABELS: Record<PushPrefKey, string> = {
   push_template_share: 'Template shares',
   push_song_reaction: 'Song reactions',
   push_workout_reminder: 'Unfinished workouts',
+  push_streak_reminder: 'Streak reminders',
 }
 
 const DENY_TIP_KEY = 'lift.push.denyTipShown'

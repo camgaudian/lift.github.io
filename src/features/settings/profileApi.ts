@@ -47,6 +47,7 @@ export async function updateProfileSettings(
     push_template_share?: boolean
     push_workout_reminder?: boolean
     push_song_reaction?: boolean
+    push_streak_reminder?: boolean
     push_prompt_completed?: boolean
   },
 ): Promise<Profile> {

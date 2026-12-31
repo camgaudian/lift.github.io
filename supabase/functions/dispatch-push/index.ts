@@ -13,6 +13,7 @@ type PushType =
   | 'template_share'
   | 'workout_reminder'
   | 'song_reaction'
+  | 'streak_reminder'
 
 const PREF_COLUMN: Record<PushType, string> = {
   friend_request: 'push_friend_request',
@@ -20,6 +21,7 @@ const PREF_COLUMN: Record<PushType, string> = {
   template_share: 'push_template_share',
   workout_reminder: 'push_workout_reminder',
   song_reaction: 'push_song_reaction',
+  streak_reminder: 'push_streak_reminder',
 }
 
 interface DispatchBody {
@@ -86,7 +88,7 @@ Deno.serve(async (req) => {
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select(
-        'push_friend_request, push_exercise_share, push_template_share, push_workout_reminder, push_song_reaction',
+        'push_friend_request, push_exercise_share, push_template_share, push_workout_reminder, push_song_reaction, push_streak_reminder',
       )
       .eq('id', payload.user_id)
       .maybeSingle()

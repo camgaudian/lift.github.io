@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Modal } from '@/components/Modal'
 import { Button } from '@/components/Button'
-import { LiftMonogram } from '@/components/LiftMark'
 import { updateProfileSettings } from '@/features/settings/profileApi'
 import {
   UPDATES_POPUP,
@@ -11,32 +10,30 @@ import {
 } from '@/features/dashboard/updatesContent'
 
 /** Stroke paths (24×24 viewBox) for each update glyph. */
-const GLYPH_PATHS: Record<Exclude<UpdateItemIcon, 'brand'>, ReactNode> = {
-  // Snowflake
-  holiday: (
-    <path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2L12 17.7l2.5 2.5" />
+const GLYPH_PATHS: Record<UpdateItemIcon, ReactNode> = {
+  // Flame
+  streak: (
+    <path d="M12 2.5c.6 3.6 6.5 6 6.5 11.7a6.5 6.5 0 0 1-13 0c0-2.4 1.2-4.2 2.7-5.6.2 1.7.9 2.8 2 3.4-.5-3.5.2-6.9 1.8-9.5z" />
   ),
-  // Track with a thumb and arrows
-  slide: (
+  // Dumbbell
+  volume: <path d="M8 12h8M5 6.5v11M8 5v14M16 5v14M19 6.5v11M2 10v4M22 10v4" />,
+  // Calendar with a plus
+  pastWorkout: (
     <>
-      <rect x="2" y="7" width="20" height="10" rx="5" />
-      <circle cx="7" cy="12" r="2.5" />
-      <path d="M13 10l2 2-2 2M17 10l2 2-2 2" />
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4M12 12.5v6M9 15.5h6" />
     </>
   ),
-  // Circular refresh arrow
-  refresh: (
+  // Calendar with a filled week
+  calendar: (
     <>
-      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-      <path d="M20 4v5h-5" />
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4M7 15.5h10" />
     </>
   ),
-  // Stacked cards
-  templates: (
-    <>
-      <rect x="7" y="3" width="13" height="15" rx="2" />
-      <path d="M4 7v11a3 3 0 0 0 3 3h9" />
-    </>
+  // Bell
+  reminder: (
+    <path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7M10 20a2.2 2.2 0 0 0 4 0" />
   ),
   // Medal
   milestone: (
@@ -46,29 +43,19 @@ const GLYPH_PATHS: Record<Exclude<UpdateItemIcon, 'brand'>, ReactNode> = {
       <path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" />
     </>
   ),
-  // Trash can
-  delete: (
-    <>
-      <path d="M4 7h16M10 11v6M14 11v6" />
-      <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />
-    </>
-  ),
-  // Sparkle
-  polish: (
-    <>
-      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
-      <path d="M19 15v4M17 17h4" />
-    </>
-  ),
 }
 
 function UpdateItemGlyph({ icon, size = 'md' }: { icon: UpdateItemIcon; size?: 'md' | 'sm' }) {
   const px = size === 'md' ? 20 : 16
 
-  const glyph =
-    icon === 'brand' ? (
-      <LiftMonogram height={px} />
-    ) : (
+  return (
+    <span
+      className={[
+        'flex shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent',
+        size === 'md' ? 'h-10 w-10' : 'h-8 w-8',
+      ].join(' ')}
+      aria-hidden
+    >
       <svg
         width={px}
         height={px}
@@ -79,21 +66,9 @@ function UpdateItemGlyph({ icon, size = 'md' }: { icon: UpdateItemIcon; size?: '
         strokeLinecap="round"
         strokeLinejoin="round"
         className="shrink-0"
-        aria-hidden
       >
         {GLYPH_PATHS[icon]}
       </svg>
-    )
-
-  return (
-    <span
-      className={[
-        'flex shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent',
-        size === 'md' ? 'h-10 w-10' : 'h-8 w-8',
-      ].join(' ')}
-      aria-hidden
-    >
-      {glyph}
     </span>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useProfile } from '@/contexts/ProfileContext'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -15,6 +16,7 @@ import { eraseAllWorkoutData, fetchProfile, isDisplayNameTaken, updateProfileSet
 import { FeedbackSection } from '@/features/settings/FeedbackSection'
 import { InstallGuide } from '@/features/settings/InstallGuide'
 import { PushNotificationsSheet } from '@/features/settings/PushNotificationsSheet'
+import { WeeklyGoalSetting } from '@/features/settings/WeeklyGoalSetting'
 import { capitalize } from '@/lib/format'
 import { setHolidayDecorEnabled, useHolidayDecorEnabled } from '@/lib/holidays'
 import { sectionHeadingBase, useSectionHeadingClass } from '@/lib/ui'
@@ -76,6 +78,7 @@ export function SettingsPage() {
   const [privacyLoading, setPrivacyLoading] = useState(true)
   const [pushProfile, setPushProfile] = useState<Profile | null>(null)
   const [pushSheetOpen, setPushSheetOpen] = useState(false)
+  const location = useLocation()
 
   useEffect(() => {
     setNameDraft(displayName)
@@ -549,6 +552,13 @@ export function SettingsPage() {
             </div>
           </details>
         </Card>
+
+        {user && (
+          <WeeklyGoalSetting
+            chevron={<DetailsChevron />}
+            defaultOpen={location.state?.section === 'weekly-goal'}
+          />
+        )}
 
         <Card padding="sm" className="p-0 overflow-hidden">
           <details className="smooth-details group">
